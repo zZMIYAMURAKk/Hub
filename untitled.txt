@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เอฟเฟกต์พิมพ์ดีด</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 50px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .typing-text {
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 2px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cursor {
+            display: inline-block;
+            background-color: white;
+            width: 3px;
+            animation: blink 1s infinite;
+            margin-left: 5px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .subtitle {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 4s forwards;
+        }
+
+        .btn {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 5s forwards;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-char {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.1);
+            font-size: 2rem;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            50% { transform: translateY(-40px) rotate(-5deg); }
+            75% { transform: translateY(-20px) rotate(3deg); }
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation" id="backgroundAnimation"></div>
+    
+    <!-- หน้าแรก -->
+    <div class="container page active" id="firstPage">
+        <div class="typing-text" id="typingText">
+            <span class="cursor"></span>
+        </div>
+        <div class="subtitle">สวัสดีครับ! 👋</div>
+        <button class="btn" onclick="goToNextPage()">ไปต่อ</button>
+    </div>
+
+    <!-- หน้าที่สอง -->
+    <div class="container page" id="secondPage">
+        <div class="typing-text" id="typingText2">
+            <span class="cursor"></span>
+        </div>
+        <div class="subtitle">💕</div>
+        <button class="btn" onclick="goBack()">ย้อนกลับ</button>
+    </div>
+
+    <script>
+        const text1 = "เป็นไงบ้าง";
+        const text2 = "ขอบคุณเธอที่ทำให้ฉันรู้ว่าความรักสวยขนาดไหน";
+        const typingSpeed = 150;
+
+        function typeText(text, elementId, callback) {
+            const element = document.getElementById(elementId);
+            let currentIndex = 0;
+            
+            function type() {
+                if (currentIndex < text.length) {
+                    const currentText = text.substring(0, currentIndex + 1);
+                    element.innerHTML = currentText + '<span class="cursor"></span>';
+                    currentIndex++;
+                    setTimeout(type, typingSpeed);
+                } else if (callback) {
+                    callback();
+                }
+            }
+            
+            element.innerHTML = '<span class="cursor"></span>';
+            setTimeout(type, 500);
+        }
+
+        function goToNextPage() {
+            document.getElementById('firstPage').classList.remove('active');
+            document.getElementById('secondPage').classList.add('active');
+            typeText(text2, 'typingText2');
+        }
+
+        function goBack() {
+            document.getElementById('secondPage').classList.remove('active');
+            document.getElementById('firstPage').classList.add('active');
+            typeText(text1, 'typingText');
+        }
+
+        function createFloatingChars() {
+            const chars = ['💕', '❤️', '✨', '🌟', '💖', '🎀', '🌺', '🦋'];
+            const container = document.getElementById('backgroundAnimation');
+            
+            for (let i = 0; i < 8; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-char';
+                element.textContent = chars[i];
+                element.style.left = Math.random() * 100 + '%';
+                element.style.top = Math.random() * 100 + '%';
+                element.style.animationDelay = (i * 0.7) + 's';
+                container.appendChild(element);
+            }
+        }
+
+        // เริ่มต้นเมื่อหน้าโหลด
+        window.addEventListener('load', function() {
+            createFloatingChars();
+            typeText(text1, 'typingText');
+        });
+    </script>
+</body>
+</html>
